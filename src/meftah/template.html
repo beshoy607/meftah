@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Meftah: what to learn next</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f5f7fa; --surface: #ffffff; --ink: #191919; --ink-2: #5c5f66; --line: #dfe3e9;
+    --reach: #b6c3d3; --new: #257de0; --tint: #e8f1fc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111315; --surface: #191919; --ink: #efefef; --ink-2: #a3a6ab; --line: #303338;
+      --reach: #56616f; --new: #338ced; --tint: #17293f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 12px; text-wrap: balance; }
+  h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  p { margin: 0; }
+  .brand { font-weight: 700; margin-bottom: 40px; }
+  .muted { color: var(--ink-2); }
+  .lead { font-size: 1.15rem; max-width: 60ch; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 24px; }
+  .legend { display: flex; gap: 20px; margin: 12px 0 16px; font-size: .875rem; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .row { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; gap: 14px; align-items: center; padding: 7px 0; }
+  .row small { display: block; color: var(--ink-2); line-height: 1.3; }
+  .track { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .bar { height: 20px; min-width: 0; }
+  .bar.end { border-radius: 0 4px 4px 0; }
+  .total { margin-left: 8px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button, input { font: inherit; color: inherit; }
+  .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--tint); border-color: var(--new); }
+  .chip:hover { border-color: var(--ink-2); }
+  .chip:disabled { cursor: default; border-style: dashed; }
+  .more { margin-top: 14px; border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+  .live { font-size: 1.5rem; font-weight: 650; margin-top: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  .controls input { flex: 1 1 220px; min-width: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .job { padding: 14px 0; border-top: 1px solid var(--line); }
+  .job:first-child { border-top: 0; }
+  .job a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  .job p { font-size: .925rem; overflow-wrap: anywhere; }
+  footer { margin-top: 32px; font-size: .875rem; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 4px; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Meftah</p>
+  <h1 id="headline"></h1>
+  <p class="lead muted" id="summary"></p>
+
+  <section id="plan">
+    <h2>What each skill unlocks</h2>
+    <p class="muted">Jobs you would be ready for, learning in this order.</p>
+    <div class="legend">
+      <span><i style="background:var(--reach)"></i>Already within reach</span>
+      <span><i style="background:var(--new)"></i>Newly unlocked</span>
+    </div>
+    <div id="bars"></div>
+  </section>
+
+  <section>
+    <h2>Try your own plan</h2>
+    <p class="muted">Highlighted skills are ones you have; dashed ones come with them. Select others to see what changes.</p>
+    <p class="live" id="live" aria-live="polite"></p>
+    <div class="chips" id="chips"></div>
+    <button class="more" id="more"></button>
+  </section>
+
+  <section>
+    <h2>Jobs</h2>
+    <div class="controls">
+      <button class="chip" data-view="ready" aria-pressed="true">Ready to apply</button>
+      <button class="chip" data-view="near" aria-pressed="false">One skill away</button>
+      <button class="chip" data-view="all" aria-pressed="false">All</button>
+      <input id="search" type="search" aria-label="Search jobs" placeholder="Search title, company or city">
+    </div>
+    <ul id="jobs"></ul>
+  </section>
+
+  <footer class="muted" id="footer"></footer>
+</main>
+
+<script id="data" type="application/json">__MEFTAH_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const byId = (id) => document.getElementById(id);
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const jobsWord = (n) => `${n} ${n === 1 ? "job" : "jobs"}`;
+
+const CHIPS_SHOWN = 24;
+let selected = new Set(data.known);
+let view = "ready";
+
+const expand = (skills) => new Set([...skills].flatMap((s) => [s, ...(data.implies[s] || [])]));
+const missing = (job, known) => job.required.filter((group) => !group.some((s) => known.has(s)));
+const isReady = (job, known) => (job.required.length - missing(job, known).length) / job.required.length >= data.threshold;
+const isNear = (job, known) => !isReady(job, known) &&
+  missing(job, known).some((group) => group.some((s) => isReady(job, expand([...known, s]))));
+
+function renderIntro() {
+  const [first] = data.steps;
+  byId("headline").textContent = first
+    ? `Learn ${first.skill} next. It unlocks ${jobsWord(first.unlocked)}.`
+    : "You are ready for every job here.";
+  byId("summary").textContent =
+    `${jobsWord(data.jobs.length)} fit your level and degree. You meet at least ` +
+    `${Math.round(data.threshold * 100)}% of the listed skills for ${data.readyNow} of them today.`;
+  byId("footer").textContent =
+    `Postings collected ${data.collectedOn}. Skills are read automatically and can be misread, so check the posting before you apply.`;
+}
+
+function renderBars() {
+  const rows = [{ skill: "Today", covers: [], unlocked: 0, total: data.readyNow }, ...data.steps];
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  rows.forEach((r, i) => {
+    const row = el("div", "row");
+    const label = el("div", "", i ? `+ ${r.skill}` : r.skill);
+    if (r.covers.length) label.append(el("small", "", `includes ${r.covers.join(", ")}`));
+    const track = el("div", "track");
+    const before = r.total - r.unlocked;
+    [[before, "--reach"], [r.unlocked, "--new"]].filter(([n]) => n > 0).forEach(([n, color], j, parts) => {
+      const bar = el("div", `bar${j === parts.length - 1 ? " end" : ""}`);
+      bar.style.width = `${(n / max) * 85}%`;
+      bar.style.background = `var(${color})`;
+      track.append(bar);
+    });
+    track.append(el("span", "total", r.total));
+    row.title = i ? `${r.skill}: ${r.unlocked} newly unlocked, ${r.total} in total, asked for by ${r.demand}` : `${r.total} ready today`;
+    row.append(label, track);
+    byId("bars").append(row);
+  });
+}
+
+function renderChips() {
+  const demand = new Map();
+  data.jobs.forEach((job) => new Set(job.required.flat()).forEach((s) => demand.set(s, (demand.get(s) || 0) + 1)));
+  [...demand].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([skill, count], i) => {
+    const chip = el("button", "chip", skill);
+    chip.title = `Asked for by ${jobsWord(count)}`;
+    chip.dataset.skill = skill;
+    chip.hidden = i >= CHIPS_SHOWN;
+    chip.addEventListener("click", () => {
+      const next = new Set(selected);
+      if (!next.delete(skill)) next.add(skill);
+      selected = next;
+      update();
+    });
+    byId("chips").append(chip);
+  });
+  const more = byId("more");
+  more.textContent = `Show all ${demand.size} skills`;
+  more.hidden = demand.size <= CHIPS_SHOWN;
+  more.addEventListener("click", () => {
+    document.querySelectorAll("[data-skill]").forEach((chip) => { chip.hidden = false; });
+    more.hidden = true;
+  });
+}
+
+function renderJobs(known) {
+  const query = byId("search").value.trim().toLowerCase();
+  const inView = { ready: isReady, near: isNear, all: () => true }[view];
+  const shown = data.jobs.filter((job) => inView(job, known) &&
+    [job.title, job.company, ...job.locations].join(" ").toLowerCase().includes(query));
+  byId("jobs").replaceChildren(...shown.map((job) => {
+    const item = el("li", "job");
+    const link = el(job.url ? "a" : "strong", "", job.title);
+    if (job.url) Object.assign(link, { href: job.url, target: "_blank", rel: "noopener noreferrer" });
+    const gaps = missing(job, known).map((group) => group.join(" or "));
+    item.append(link,
+      el("p", "muted", [job.company, job.locations.join("; ")].filter(Boolean).join(", ")),
+      el("p", "", gaps.length ? `Missing: ${gaps.join(", ")}` : "You have every listed skill"));
+    return item;
+  }));
+  if (!shown.length) byId("jobs").append(el("li", "muted", "No jobs here. Try another filter or add a skill above."));
+}
+
+function update() {
+  const known = expand(selected);
+  const ready = data.jobs.filter((job) => isReady(job, known)).length;
+  const change = ready - data.readyNow;
+  byId("live").textContent = `Ready for ${jobsWord(ready)}` + (change ? ` (${change > 0 ? "+" : "−"}${Math.abs(change)})` : "");
+  document.querySelectorAll("[data-skill]").forEach((c) => {
+    c.setAttribute("aria-pressed", known.has(c.dataset.skill));
+    c.disabled = known.has(c.dataset.skill) && !selected.has(c.dataset.skill);
+  });
+  document.querySelectorAll("[data-view]").forEach((c) => c.setAttribute("aria-pressed", c.dataset.view === view));
+  renderJobs(known);
+}
+
+document.querySelectorAll("[data-view]").forEach((button) =>
+  button.addEventListener("click", () => { view = button.dataset.view; update(); }));
+byId("search").addEventListener("input", update);
+renderIntro();
+renderBars();
+renderChips();
+update();
+</script>
+</body>
+</html>

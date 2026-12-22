@@ -1,0 +1,22 @@
+{
+  "greenhouse": [
+    "adyen", "affirm", "airbnb", "akunacapital", "anthropic", "asana", "brex", "canonical", "careem",
+    "celonis", "chime", "cloudflare", "cockroachlabs", "coinbase", "contentful", "databricks", "datadog",
+    "deliveroo", "discord", "dropbox", "duolingo", "elastic", "epicgames", "figma", "fivetran", "flowtraders",
+    "gitlab", "gleanwork", "grafanalabs", "graphcore", "hellofresh", "imc", "instacart", "intercom",
+    "janestreet", "jumptrading", "khanacademy", "lyft", "mongodb", "monzo", "mozilla", "n26", "newrelic",
+    "nubank", "nuro", "okta", "optiver", "pagerduty", "pinterest", "planetscale", "point72", "reddit",
+    "remotecom", "robinhood", "roblox", "samsara", "scaleai", "singlestore", "sofi", "squarespace",
+    "starburst", "stripe", "sumup", "tamara", "tripadvisor", "twilio", "twitch", "typeform", "verkada",
+    "waymo", "wikimedia", "zscaler"
+  ],
+  "lever": [
+    "binance", "metabase", "palantir", "paytm", "qonto", "shieldai", "spotify", "swile", "trendyol",
+    "veepee", "weride", "zoox"
+  ],
+  "ashby": [
+    "airbyte", "clickhouse", "cohere", "elevenlabs", "harvey", "langchain", "linear", "lovable", "modal",
+    "notion", "openai", "perplexity", "pinecone", "posthog", "ramp", "replit", "runway", "sierra",
+    "snowflake", "supabase", "synthesia", "weaviate", "writer"
+  ]
+}

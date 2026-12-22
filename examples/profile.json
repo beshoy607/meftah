@@ -1,0 +1,5 @@
+{
+  "skills": ["Data Analysis", "Git", "Machine Learning", "NumPy", "Pandas", "Python", "Statistics", "scikit-learn"],
+  "degree": "bachelor",
+  "levels": ["intern", "junior"]
+}

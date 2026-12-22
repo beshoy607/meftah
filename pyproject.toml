@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meftah"
+version = "0.1.0"
+description = "Find out which skill to learn next to unlock the most jobs you could apply to."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Beshoy Nader" }]
+keywords = ["jobs", "internship", "skills", "career", "nlp", "skill-gap"]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pypdf>=3.0"]
+dev = ["pytest>=7", "pytest-cov>=4", "pypdf>=3.0"]
+
+[project.scripts]
+meftah = "meftah.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+meftah = ["*.json", "*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

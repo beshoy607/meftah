@@ -1,0 +1,21 @@
+# Personal data: never publish these
+/profile*.json
+*.pdf
+*.docx
+/*.txt
+/*cv*.md
+/*CV*.md
+/*resume*.md
+/data/
+/pasted/
+/*.html
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+.coverage.*

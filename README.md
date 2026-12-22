@@ -2,7 +2,9 @@
 
 **Which skill should you learn next?** Meftah reads your CV, reads the jobs companies are hiring for right now, and works out which skill puts the most of them within your reach.
 
-![Meftah report: learn LLMs & GenAI next, it unlocks 12 jobs](docs/screenshot.png)
+**[Try it in your browser](https://beshoy607.github.io/meftah/)**. No account and nothing to install. Your CV is read inside the page and never uploaded.
+
+![Meftah website: learn LLMs & GenAI next, it unlocks 12 jobs](docs/screenshot.jpg)
 
 *Meftah means "key" in Arabic.*
 
@@ -15,7 +17,7 @@ Learn next:
   3. SQL                          +6   -> 34 ready
 ```
 
-The output above is for the made-up student in [`examples/profile.json`](examples/profile.json), using postings collected on 22 December 2026.
+The command line output above is for the made-up student in [`examples/profile.json`](examples/profile.json), using postings collected on 22 December 2026.
 
 ## Why not just count keywords?
 
@@ -31,7 +33,9 @@ The output above is for the made-up student in [`examples/profile.json`](example
 
 It also merges one job advertised in ten cities, so that job does not count ten times.
 
-## Quick start
+## Run it yourself
+
+The command line version can also search other fields and read jobs you paste in.
 
 Needs Python 3.8 or newer. There are no other dependencies unless your CV is a PDF.
 
@@ -78,14 +82,19 @@ meftah fetch --titles "backend|devops"          # another field
 
 ## Privacy
 
-Your CV is read on your computer and is never uploaded. `profile.json`, your PDFs, collected data and reports are all listed in `.gitignore`.
+Your CV is read on your computer and is never uploaded. The website has no server behind it, and its security policy does not let the page connect to other servers. `profile.json`, your PDFs, collected data and reports are all listed in `.gitignore`.
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
-pytest --cov=meftah
+pytest --cov=meftah               # Node.js is also needed for the website tests
+
+meftah fetch
+python web/build.py --serve       # preview the website
 ```
+
+The website is static. GitHub Actions collects new postings and rebuilds it every day. Its JavaScript repeats the matching and planning logic, and the tests check that both versions give the same answers.
 
 ## License
 

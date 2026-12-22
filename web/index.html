@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Choose your CV and see which skill unlocks the most data and AI jobs for you. Your CV never leaves your browser.">
+<title>Meftah: which skill should you learn next?</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<main>
+  <p class="brand">Meftah <span lang="ar" dir="rtl">مفتاح</span></p>
+  <h1>Which skill should you learn next?</h1>
+  <p class="lead muted">Choose your CV. Meftah compares it with <span id="job-count">current</span> data and AI jobs and finds the skill that opens the most of them to you.</p>
+
+  <div class="drop" id="drop">
+    <label class="primary" for="cv">Choose your CV</label>
+    <input class="visually-hidden" id="cv" type="file" accept=".pdf,.txt,.md">
+    <button class="quiet" id="manual">Pick skills by hand</button>
+    <p class="muted small">PDF or text. It is read inside this page and never uploaded.</p>
+    <p id="status" role="status"></p>
+  </div>
+  <noscript><p>Meftah needs JavaScript, because everything runs in your browser.</p></noscript>
+
+  <div id="workspace" hidden>
+    <section class="result" aria-labelledby="headline">
+      <h2 id="headline"></h2>
+      <p class="lead muted" id="summary"></p>
+      <div id="plan">
+        <p class="legend">
+          <span><i class="reach"></i>Already within reach</span>
+          <span><i class="new"></i>Newly unlocked</span>
+        </p>
+        <div id="bars"></div>
+        <p class="muted small">Learning in this order. Each number is the jobs you would be ready for.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="profile-title">
+      <h2 id="profile-title">Your profile</h2>
+      <p class="muted">Correct anything that is wrong and the results follow.</p>
+      <p class="live" id="live" role="status"></p>
+      <h3>Your skills</h3>
+      <div class="chips" id="mine"></div>
+      <h3>Add a skill</h3>
+      <div class="chips" id="suggested"></div>
+      <label class="field wide">Any other skill
+        <input id="add" list="all-skills" autocomplete="off" placeholder="Type to search">
+      </label>
+      <datalist id="all-skills"></datalist>
+      <div class="fields">
+        <fieldset>
+          <legend>Job level</legend>
+          <label><input type="checkbox" name="level" value="intern" checked> Internship</label>
+          <label><input type="checkbox" name="level" value="junior" checked> Junior</label>
+          <label><input type="checkbox" name="level" value="mid"> Mid</label>
+          <label><input type="checkbox" name="level" value="senior"> Senior</label>
+          <label><input type="checkbox" name="level" value="unspecified"> Not stated</label>
+        </fieldset>
+        <label class="field">Highest degree, finished or in progress
+          <select id="degree">
+            <option value="bachelor">Bachelor's or none</option>
+            <option value="master">Master's</option>
+            <option value="phd">PhD</option>
+          </select>
+        </label>
+        <label class="field">Places, separated by commas
+          <input id="location" type="text" autocomplete="off" placeholder="Anywhere">
+        </label>
+      </div>
+    </section>
+
+    <section aria-labelledby="jobs-title">
+      <h2 id="jobs-title">Jobs</h2>
+      <div class="controls">
+        <button class="chip" data-view="ready">Ready to apply</button>
+        <button class="chip" data-view="near">One skill away</button>
+        <button class="chip" data-view="all">All</button>
+        <input id="search" type="search" aria-label="Search jobs" placeholder="Search title, company or city">
+      </div>
+      <ul id="jobs"></ul>
+      <button class="quiet" id="more" hidden></button>
+    </section>
+  </div>
+
+  <footer class="muted small">
+    <p id="collected"></p>
+    <p>Skills are read automatically and can be misread, so check a posting before you apply. Most companies here are large and international. <a href="https://github.com/beshoy607/meftah">Source code</a></p>
+  </footer>
+</main>
+</body>
+</html>

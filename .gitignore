@@ -19,3 +19,9 @@ dist/
 .pytest_cache/
 .coverage
 .coverage.*
+
+# Built website
+_site/
+
+# Local tools
+.claude/

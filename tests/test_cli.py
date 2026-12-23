@@ -7,6 +7,7 @@ import pytest
 
 from meftah import cli, sources
 from meftah.analysis import analyze_jobs, is_eligible, title_may_fit
+from meftah.conditions import WORK_PERMIT
 from meftah.models import Job
 from meftah.taxonomy import load_taxonomy
 
@@ -53,7 +54,48 @@ def test_eligibility_excludes_wrong_level_and_degree():
         load_taxonomy(),
     )
 
-    assert [is_eligible(j, "bachelor", {"intern"}) for j in jobs] == [True, False, False]
+    assert [is_eligible(j, "bachelor", {"intern"}, 0) for j in jobs] == [True, False, False]
+
+
+def test_eligibility_excludes_jobs_asking_for_more_experience():
+    (job,) = analyze_jobs(
+        [posting("Junior Analyst", "Requirements\n- 2+ years of experience with SQL")], load_taxonomy()
+    )
+
+    assert [is_eligible(job, "bachelor", {"junior"}, years) for years in (0, 1, 2)] == [False, False, True]
+
+
+def test_merged_opening_keeps_the_conditions_of_every_city():
+    jobs = [
+        posting("Data Intern", "Requirements\n- SQL", location="Cairo"),
+        posting("Data Intern", "Requirements\n- SQL\n- Must have the right to work in the UK", location="London"),
+    ]
+
+    (merged,) = analyze_jobs(jobs, load_taxonomy())
+
+    assert merged.conditions == (WORK_PERMIT,)
+
+
+def test_report_uses_experience_from_the_profile(workspace, capsys):
+    sources.save_jobs(
+        [posting("Junior Analyst", "Requirements\n- Python\n- 2+ years of experience with SQL")],
+        workspace / "data" / "jobs.json",
+    )
+    assert cli.main(["report"]) == 1
+    assert "experience" in capsys.readouterr().err
+
+    (workspace / "profile.json").write_text('{"skills": ["Python"], "experience": 2}', encoding="utf-8")
+
+    assert cli.main(["report"]) == 0
+    assert '"years": 2' in (workspace / "report.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("value", ['"two"', "-1", "true", "1.5"])
+def test_report_rejects_bad_experience(workspace, capsys, value):
+    (workspace / "profile.json").write_text('{"skills": ["Python"], "experience": %s}' % value, encoding="utf-8")
+
+    assert cli.main(["report"]) == 1
+    assert "not a valid profile" in capsys.readouterr().err
 
 
 def test_report_prints_plan_and_writes_html(workspace, capsys):
@@ -115,6 +157,7 @@ def test_profile_reads_skills_from_text_cv(workspace, capsys):
 
     saved = json.loads((workspace / "profile.json").read_text(encoding="utf-8"))
     assert saved["skills"] == ["NLP", "Pandas", "Python"]
+    assert saved["experience"] == 0
 
 
 def test_profile_does_not_overwrite_without_force(workspace, capsys):

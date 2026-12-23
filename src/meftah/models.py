@@ -34,6 +34,7 @@ class AnalyzedJob:
     level: str
     min_years: Optional[int]
     min_degree: Optional[str]
+    conditions: Tuple[str, ...] = ()  # warnings about what skills cannot fix
 
 
 @dataclass(frozen=True)

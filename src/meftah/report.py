@@ -52,6 +52,8 @@ def build_payload(
                 "locations": list(job.locations),
                 "url": job.url,
                 "required": [sorted(group) for group in job.required],
+                "years": job.min_years,
+                "conditions": list(job.conditions),
             }
             for job in jobs
         ],
@@ -71,7 +73,7 @@ def render_html(payload: Dict[str, Any]) -> str:
 def render_text(payload: Dict[str, Any]) -> str:
     """Summarise the plan for the terminal."""
     lines = [
-        "%d openings fit your level. You are ready for %d of them today."
+        "%d openings fit your level. Your skills match %d of them today."
         % (len(payload["jobs"]), payload["readyNow"]),
         "",
     ]
@@ -81,7 +83,7 @@ def render_text(payload: Dict[str, Any]) -> str:
     for number, step in enumerate(payload["steps"], start=1):
         covers = " (covers %s)" % ", ".join(step["covers"]) if step["covers"] else ""
         lines.append(
-            "  %d. %-28s +%-3d -> %d ready%s"
+            "  %d. %-28s +%-3d -> %d match%s"
             % (number, step["skill"], step["unlocked"], step["total"], covers)
         )
     return "\n".join(lines)

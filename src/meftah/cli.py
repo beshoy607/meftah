@@ -117,7 +117,7 @@ def _report(args: argparse.Namespace) -> int:
     analyzed = analyze_jobs(postings, taxonomy)
     jobs = _select(analyzed, profile, args.location)
     if not jobs:
-        raise sources.DataError("No matching jobs. Try another --location or more levels in profile.json.")
+        raise sources.DataError("No matching jobs. Try another --location, or change levels or experience in profile.json.")
 
     steps = plan_skills(jobs, profile.skills, taxonomy, args.steps, args.threshold)
     collected_on = date.fromtimestamp(JOBS_FILE.stat().st_mtime).isoformat()
@@ -144,7 +144,7 @@ def _select(
         job
         for job in jobs
         if len(job.required) >= MIN_REQUIREMENTS
-        and is_eligible(job, profile.degree, profile.levels)
+        and is_eligible(job, profile.degree, profile.levels, profile.experience)
         and (where is None or any(where.search(place) for place in job.locations))
     ]
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable, Optional, Sequence
+from typing import Iterable, List, Optional, Sequence
 
 LEVELS = ("intern", "junior", "mid", "senior", "unspecified")
 DEGREES = ("bachelor", "master", "phd")
@@ -23,7 +23,18 @@ _JUNIOR = re.compile(
 )
 _YEARS = re.compile(
     r"(?<![\d.])(\d{1,2})(?:\.\d+)?\s*(?:\+|(?:-|–|to)\s*\d{1,2}(?:\.\d+)?\s*\+?)?\s*"
-    r"(?:years?|yrs?)\b(?!\s+(?:ago|old|of age))",
+    r"(?:years?|yrs?)\b(?!\s+(?:ago|old|of (?:age|university|college|study|education)))",
+    re.I,
+)
+# "Building on more than 30 years of experience" describes the company, not the candidate.
+MAX_PLAUSIBLE_YEARS = 20
+# "4+ years, including 2+ years in X": the second number is part of the first, not an alternative.
+_PART_OF_TOTAL = re.compile(r"(?:including|with)\s+(?:at least\s+|a minimum of\s+)?$", re.I)
+_UPPER_BOUND = re.compile(r"(?:less than|fewer than|under|up to|<)\s*$", re.I)
+# "Internship experience or 1-2 years of full-time work": a student can qualify without a job.
+_STUDENT_ALTERNATIVE = re.compile(
+    r"\b(?:internships?|fresh graduates?|new grads?)\b[^,;.(]{0,20}\bor\b[^,;.(]{0,20}\d|"
+    r"\d.*\bor\b[^,;.(]{0,40}\b(?:internships?|fresh graduates?|new grads?)\b",
     re.I,
 )
 _EXPERIENCE = re.compile(r"experience|background|\bin\b|\bwith\b|working", re.I)
@@ -60,12 +71,26 @@ def min_years(lines: Iterable[str]) -> Optional[int]:
     Alternatives within a line ("5+ years, or 3+ with a Master's") take the
     lowest number; separate lines must all hold, so the highest one wins.
     """
-    per_line = [
-        min(int(number) for number in _YEARS.findall(line))
-        for line in lines
-        if _YEARS.search(line) and _EXPERIENCE.search(line)
-    ]
-    return max(per_line) if per_line else None
+    per_line = [_years_in_line(line) for line in lines if _EXPERIENCE.search(line)]
+    return max((years for years in per_line if years is not None), default=None)
+
+
+def _years_in_line(line: str) -> Optional[int]:
+    options: List[int] = []
+    end = 0
+    for match in _YEARS.finditer(line):
+        before = line[end : match.start()]
+        end = match.end()
+        years = 0 if _UPPER_BOUND.search(before) else int(match.group(1))
+        if years >= MAX_PLAUSIBLE_YEARS:
+            continue
+        if options and _PART_OF_TOTAL.search(before):
+            options[-1] = max(options[-1], years)
+        else:
+            options.append(years)
+    if not options:
+        return None
+    return 0 if _STUDENT_ALTERNATIVE.search(line) else min(options)
 
 
 def min_degree(title: str, lines: Sequence[str]) -> Optional[str]:

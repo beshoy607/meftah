@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import AbstractSet, Dict, Iterable, List, Tuple
 
+from meftah.conditions import find_conditions
 from meftah.extract import extract_requirements
 from meftah.level import DEGREES, infer_level, min_degree, min_years
 from meftah.models import AnalyzedJob, Job
@@ -25,6 +26,7 @@ def analyze_job(job: Job, taxonomy: Taxonomy) -> AnalyzedJob:
         level=infer_level(job.title, years),
         min_years=years,
         min_degree=min_degree(job.title, found.required_lines),
+        conditions=find_conditions(job.title, job.description),
     )
 
 
@@ -43,7 +45,8 @@ def analyze_jobs(jobs: Iterable[Job], taxonomy: Taxonomy) -> List[AnalyzedJob]:
             merged[key] = analyzed
         else:
             locations = tuple(dict.fromkeys(first.locations + analyzed.locations))
-            merged[key] = replace(first, locations=locations)
+            conditions = tuple(dict.fromkeys(first.conditions + analyzed.conditions))
+            merged[key] = replace(first, locations=locations, conditions=conditions)
     return list(merged.values())
 
 
@@ -53,7 +56,8 @@ def title_may_fit(title: str, levels: AbstractSet[str]) -> bool:
     return level == "unspecified" or level in levels
 
 
-def is_eligible(job: AnalyzedJob, degree: str, levels: AbstractSet[str]) -> bool:
-    """Return whether level and degree fit, regardless of skills."""
+def is_eligible(job: AnalyzedJob, degree: str, levels: AbstractSet[str], experience: int) -> bool:
+    """Return whether level, degree and years of paid experience fit, regardless of skills."""
     has_degree = job.min_degree is None or DEGREES.index(job.min_degree) <= DEGREES.index(degree)
-    return has_degree and job.level in levels
+    has_experience = job.min_years is None or job.min_years <= experience
+    return has_degree and has_experience and job.level in levels

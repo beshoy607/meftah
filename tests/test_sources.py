@@ -89,6 +89,35 @@ def test_fetch_all_filters_titles():
     assert result.jobs == ()
 
 
+@pytest.mark.parametrize(
+    "title,is_wanted",
+    [
+        ("Data Scientist", True),
+        ("Data Scientist (Sales)", True),
+        ("Sales Analytics Intern 2027", True),
+        ("Staff Data Scientist, Product Marketing", True),
+        ("Data & AI Consultant", True),
+        ("Account Executive, AI Native (NYC)", False),
+        ("AI Sales Director", False),
+        ("Director, Growth Sales (AI & Digital Natives)", False),
+        ("Associate (AI) Solution Consultant", False),
+        ("Associate Applied (AI) Value Engineer - Orbit Program", False),
+        ("Recruiter, AI Research", False),
+        ("Senior Counsel, AI Product", False),
+        ("Senior Product Marketing Manager - AI Security", False),
+        ("Digital Customer Success Manager, AI & Automation", False),
+        ("Staff Product Designer, AI", False),
+        ("Backend Engineer", False),
+    ],
+)
+def test_default_titles_leave_out_sales_and_similar_roles(title, is_wanted):
+    payload = {"jobs": [{"title": title, "absolute_url": "https://gh.example/1"}]}
+
+    result = sources.fetch_all({"greenhouse": ["acme"]}, get_json=lambda url: payload)
+
+    assert bool(result.jobs) == is_wanted
+
+
 class FakeResponse(io.BytesIO):
     headers = {"Content-Encoding": "gzip"}
 

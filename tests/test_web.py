@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from meftah import sources
+from meftah.conditions import WORK_PERMIT
 from meftah.extract import skills_in_text
 from meftah.models import AnalyzedJob, Job
 from meftah.planner import plan_skills
@@ -96,7 +97,7 @@ def test_website_recommends_the_same_plan_as_python():
 
     for case, plan in zip(cases, plans):
         jobs = [
-            AnalyzedJob("", "", (), "", tuple(map(frozenset, j["required"])), frozenset(), "junior", None, None)
+            AnalyzedJob("", "", (), "", tuple(map(frozenset, j["required"])), frozenset(), "junior", None, None, ())
             for j in case["jobs"]
         ]
         expected = plan_skills(jobs, set(case["known"]), TAXONOMY, threshold=case["threshold"])
@@ -113,21 +114,24 @@ def test_website_recommends_the_same_plan_as_python():
 
 
 @needs_node
-def test_website_filters_by_level_degree_and_location():
+def test_website_filters_by_level_degree_experience_and_location():
+    fits = {"title": "fits", "level": "intern", "degree": None, "years": None, "locations": ["Cairo, Egypt"]}
     jobs = [
-        {"title": "fits", "level": "intern", "degree": None, "locations": ["Cairo, Egypt"]},
-        {"title": "wrong level", "level": "senior", "degree": None, "locations": ["Cairo, Egypt"]},
-        {"title": "needs phd", "level": "intern", "degree": "phd", "locations": ["Cairo, Egypt"]},
-        {"title": "elsewhere", "level": "intern", "degree": None, "locations": ["Paris"]},
+        fits,
+        {**fits, "title": "no experience needed", "years": 0},
+        {**fits, "title": "wrong level", "level": "senior"},
+        {**fits, "title": "needs phd", "degree": "phd"},
+        {**fits, "title": "needs experience", "years": 1},
+        {**fits, "title": "elsewhere", "locations": ["Paris"]},
     ]
-    profile = {"levels": ["intern"], "degree": "bachelor", "location": " egypt, remote "}
+    profile = {"levels": ["intern"], "degree": "bachelor", "experience": 0, "location": " egypt, remote "}
 
-    assert run_js(eligible={"jobs": jobs, "profile": profile})["eligible"] == ["fits"]
+    assert run_js(eligible={"jobs": jobs, "profile": profile})["eligible"] == ["fits", "no experience needed"]
 
 
 def test_build_writes_a_complete_site(tmp_path):
     jobs = [
-        Job("acme", "Data Intern </script>", "Cairo", "https://example.com/1", "Requirements\n- Python\n- SQL"),
+        Job("acme", "Data Intern </script>", "Cairo", "https://example.com/1", "Requirements\n- Python\n- 2+ years of experience with SQL\n- We cannot sponsor visas"),
         Job("acme", "One Skill Intern", "Cairo", "https://example.com/2", "Requirements\n- Python"),
     ]
     source = tmp_path / "jobs.json"
@@ -139,6 +143,8 @@ def test_build_writes_a_complete_site(tmp_path):
     data = json.loads(text[len("export default ") : -2])
     assert [j["title"] for j in data["jobs"]] == ["Data Intern </script>"]
     assert data["jobs"][0]["required"] == [["Python"], ["SQL"]]
+    assert data["jobs"][0]["years"] == 2
+    assert data["jobs"][0]["conditions"] == [WORK_PERMIT]
     for name in ("index.html", "style.css", "app.mjs", "core.mjs", "vendor/pdf.min.mjs", "vendor/LICENSE"):
         assert (tmp_path / "site" / name).is_file(), name
 

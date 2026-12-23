@@ -31,7 +31,15 @@ _ENDPOINTS = {
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/%s",
 }
 
+# Companies put "AI" and "Data" in the titles of people who sell those products.
+_NOT_TECHNICAL = (
+    r"account (?:executive|director|manager)|sales (?:director|manager|specialist|engineer|leader|enablement|compensation)|"
+    r"(?:growth|enterprise|customer|ai|product|commercial) sales\b|pre-?sales|business development|"
+    r"recruiter|counsel|marketing manager|customer success manager|solutions? consultant|"
+    r"value engineer|value partner|business partner|(?:product|brand) designer"
+)
 DATA_AI_TITLES = (
+    r"^(?!.*\b(?:" + _NOT_TECHNICAL + r")).*"
     r"\b(?:data(?! ?(?:cent(?:er|re)|protection|privacy|entry))|analytics|machine learning|ml|ai|nlp|"
     r"deep learning|computer vision|applied scientist|research (?:engineer|scientist)|"
     r"business intelligence|bi (?:analyst|developer))\b"

@@ -48,6 +48,8 @@ def job_records(source: Path, taxonomy: Taxonomy) -> List[Dict[str, Any]]:
             "required": [sorted(group) for group in job.required],
             "level": job.level,
             "degree": job.min_degree,
+            "years": job.min_years,
+            "conditions": list(job.conditions),
         }
         for job in analyze_jobs(load_jobs(source), taxonomy)
         if len(job.required) >= MIN_REQUIREMENTS

@@ -83,6 +83,7 @@ function open() {
 const readProfile = () => ({
   levels: [...document.querySelectorAll("[name=level]:checked")].map((box) => box.value),
   degree: byId("degree").value,
+  experience: Number(byId("experience").value),
   location: byId("location").value,
 });
 
@@ -117,14 +118,14 @@ function renderProfile(jobs, known) {
 function renderResult(jobs, readyNow, steps) {
   const [first] = steps;
   const headline = !jobs.length ? "No jobs match these filters."
-    : !first ? "You are ready for every job here."
+    : !first ? "Your skills match every job here."
     : first.unlocked ? `Learn ${first.skill} next. It unlocks ${jobsWord(first.unlocked)}.`
     : `Start with ${first.skill}. These jobs need more than one new skill.`;
   byId("headline").textContent = headline;
   byId("summary").textContent = jobs.length
-    ? `${jobsWord(jobs.length)} fit your level and degree. You have at least ${Math.round(data.threshold * 100)}% of the listed skills for ${readyNow} of them today.`
-    : "Try another place or tick more job levels.";
-  byId("live").textContent = `Ready for ${readyNow} of ${jobsWord(jobs.length)}`;
+    ? `${jobsWord(jobs.length)} fit your level, degree and experience. You have at least ${Math.round(data.threshold * 100)}% of the listed skills for ${readyNow} of them today.`
+    : "Try another place, more job levels or more experience.";
+  byId("live").textContent = `Your skills match ${readyNow} of ${jobsWord(jobs.length)}`;
   byId("plan").hidden = !steps.length;
 
   const rows = [{ skill: "Today", covers: [], unlocked: 0, total: readyNow }, ...steps];
@@ -157,6 +158,8 @@ function renderJob(job, known) {
   item.append(link,
     el("p", "muted", [job.company, job.locations.join("; ")].filter(Boolean).join(", ")),
     el("p", "", gaps.length ? `Missing: ${gaps.join(", ")}` : "You have every listed skill"));
+  const checks = [job.years ? `asks for ${job.years}+ years of experience` : "", ...job.conditions].filter(Boolean);
+  if (checks.length) item.append(el("p", "check", `Check first: ${checks.join("; ")}`));
   return item;
 }
 
@@ -224,7 +227,7 @@ function commitTyped(skill) {
   update();
 }
 
-document.querySelectorAll("[name=level], #degree").forEach((input) => input.addEventListener("change", update));
+document.querySelectorAll("[name=level], #degree, #experience").forEach((input) => input.addEventListener("change", update));
 byId("location").addEventListener("input", update);
 byId("search").addEventListener("input", () => { shownLimit = PAGE_SIZE; refreshJobs(); });
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {

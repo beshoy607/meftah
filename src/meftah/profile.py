@@ -24,6 +24,7 @@ class Profile:
     skills: FrozenSet[str]
     degree: str = DEFAULT_DEGREE
     levels: FrozenSet[str] = frozenset(DEFAULT_LEVELS)
+    experience: int = 0  # years of paid work
 
 
 def read_cv(path: Path) -> str:
@@ -63,6 +64,7 @@ def save_profile(profile: Profile, path: Path) -> None:
     record = {
         "skills": sorted(profile.skills),
         "degree": profile.degree,
+        "experience": profile.experience,
         "levels": [level for level in LEVELS if level in profile.levels],
     }
     path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -75,10 +77,14 @@ def load_profile(path: Path, taxonomy: Taxonomy) -> Profile:
         degree = record.get("degree", DEFAULT_DEGREE)
         if not isinstance(degree, str):
             raise TypeError("degree must be text")
+        experience = record.get("experience", 0)
+        if type(experience) is not int or experience < 0:  # True would pass isinstance
+            raise ValueError("experience must be a whole number of years, 0 or more")
         profile = Profile(
             frozenset(record["skills"]),
             degree,
             frozenset(record.get("levels", DEFAULT_LEVELS)),
+            experience,
         )
     except FileNotFoundError:
         raise DataError("No profile yet. Run: meftah profile YOUR_CV.pdf") from None

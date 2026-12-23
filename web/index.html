@@ -14,6 +14,7 @@
   <p class="brand">Meftah <span lang="ar" dir="rtl">مفتاح</span></p>
   <h1>Which skill should you learn next?</h1>
   <p class="lead muted">Choose your CV. Meftah compares it with <span id="job-count">current</span> data and AI jobs and finds the skill that opens the most of them to you.</p>
+  <p class="muted scope">These are jobs at large international companies, mostly in the United States and Europe. Local employers, including those in Egypt, are not covered.</p>
 
   <div class="drop" id="drop">
     <label class="primary" for="cv">Choose your CV</label>
@@ -30,11 +31,11 @@
       <p class="lead muted" id="summary"></p>
       <div id="plan">
         <p class="legend">
-          <span><i class="reach"></i>Already within reach</span>
+          <span><i class="reach"></i>Skills already match</span>
           <span><i class="new"></i>Newly unlocked</span>
         </p>
         <div id="bars"></div>
-        <p class="muted small">Learning in this order. Each number is the jobs you would be ready for.</p>
+        <p class="muted small">Learning in this order. Each number is the jobs your skills would match.</p>
       </div>
     </section>
 
@@ -59,6 +60,15 @@
           <label><input type="checkbox" name="level" value="senior"> Senior</label>
           <label><input type="checkbox" name="level" value="unspecified"> Not stated</label>
         </fieldset>
+        <label class="field">Years of paid work, without internships
+          <select id="experience">
+            <option value="0">None yet</option>
+            <option value="1">1 year</option>
+            <option value="2">2 years</option>
+            <option value="4">3 to 4 years</option>
+            <option value="99">5 years or more</option>
+          </select>
+        </label>
         <label class="field">Highest degree, finished or in progress
           <select id="degree">
             <option value="bachelor">Bachelor's or none</option>
@@ -75,7 +85,7 @@
     <section aria-labelledby="jobs-title">
       <h2 id="jobs-title">Jobs</h2>
       <div class="controls">
-        <button class="chip" data-view="ready">Ready to apply</button>
+        <button class="chip" data-view="ready">Skills match</button>
         <button class="chip" data-view="near">One skill away</button>
         <button class="chip" data-view="all">All</button>
         <input id="search" type="search" aria-label="Search jobs" placeholder="Search title, company or city">
@@ -87,7 +97,7 @@
 
   <footer class="muted small">
     <p id="collected"></p>
-    <p>Skills are read automatically and can be misread, so check a posting before you apply. Most companies here are large and international. <a href="https://github.com/beshoy607/meftah">Source code</a></p>
+    <p>Skills, experience and conditions are read automatically and can be missed or misread, so check a posting before you apply. <a href="https://github.com/beshoy607/meftah">Source code</a></p>
   </footer>
 </main>
 </body>

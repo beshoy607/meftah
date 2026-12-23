@@ -52,6 +52,7 @@
   .job { padding: 14px 0; border-top: 1px solid var(--line); }
   .job:first-child { border-top: 0; }
   .job a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  .job .check { font-weight: 600; }
   .job p { font-size: .925rem; overflow-wrap: anywhere; }
   footer { margin-top: 32px; font-size: .875rem; }
   @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 4px; } section { padding: 18px; } }
@@ -65,9 +66,9 @@
 
   <section id="plan">
     <h2>What each skill unlocks</h2>
-    <p class="muted">Jobs you would be ready for, learning in this order.</p>
+    <p class="muted">Jobs your skills would match, learning in this order.</p>
     <div class="legend">
-      <span><i style="background:var(--reach)"></i>Already within reach</span>
+      <span><i style="background:var(--reach)"></i>Skills already match</span>
       <span><i style="background:var(--new)"></i>Newly unlocked</span>
     </div>
     <div id="bars"></div>
@@ -84,7 +85,7 @@
   <section>
     <h2>Jobs</h2>
     <div class="controls">
-      <button class="chip" data-view="ready" aria-pressed="true">Ready to apply</button>
+      <button class="chip" data-view="ready" aria-pressed="true">Skills match</button>
       <button class="chip" data-view="near" aria-pressed="false">One skill away</button>
       <button class="chip" data-view="all" aria-pressed="false">All</button>
       <input id="search" type="search" aria-label="Search jobs" placeholder="Search title, company or city">
@@ -122,12 +123,12 @@ function renderIntro() {
   const [first] = data.steps;
   byId("headline").textContent = first
     ? `Learn ${first.skill} next. It unlocks ${jobsWord(first.unlocked)}.`
-    : "You are ready for every job here.";
+    : "Your skills match every job here.";
   byId("summary").textContent =
-    `${jobsWord(data.jobs.length)} fit your level and degree. You meet at least ` +
+    `${jobsWord(data.jobs.length)} fit your level, degree and experience. You meet at least ` +
     `${Math.round(data.threshold * 100)}% of the listed skills for ${data.readyNow} of them today.`;
   byId("footer").textContent =
-    `Postings collected ${data.collectedOn}. Skills are read automatically and can be misread, so check the posting before you apply.`;
+    `Postings collected ${data.collectedOn}. Skills, experience and conditions are read automatically and can be missed or misread, so check the posting before you apply.`;
 }
 
 function renderBars() {
@@ -146,7 +147,7 @@ function renderBars() {
       track.append(bar);
     });
     track.append(el("span", "total", r.total));
-    row.title = i ? `${r.skill}: ${r.unlocked} newly unlocked, ${r.total} in total, asked for by ${r.demand}` : `${r.total} ready today`;
+    row.title = i ? `${r.skill}: ${r.unlocked} newly unlocked, ${r.total} in total, asked for by ${r.demand}` : `${r.total} match today`;
     row.append(label, track);
     byId("bars").append(row);
   });
@@ -190,6 +191,8 @@ function renderJobs(known) {
     item.append(link,
       el("p", "muted", [job.company, job.locations.join("; ")].filter(Boolean).join(", ")),
       el("p", "", gaps.length ? `Missing: ${gaps.join(", ")}` : "You have every listed skill"));
+    const checks = [job.years ? `asks for ${job.years}+ years of experience` : "", ...job.conditions].filter(Boolean);
+    if (checks.length) item.append(el("p", "check", `Check first: ${checks.join("; ")}`));
     return item;
   }));
   if (!shown.length) byId("jobs").append(el("li", "muted", "No jobs here. Try another filter or add a skill above."));
@@ -199,7 +202,7 @@ function update() {
   const known = expand(selected);
   const ready = data.jobs.filter((job) => isReady(job, known)).length;
   const change = ready - data.readyNow;
-  byId("live").textContent = `Ready for ${jobsWord(ready)}` + (change ? ` (${change > 0 ? "+" : "−"}${Math.abs(change)})` : "");
+  byId("live").textContent = `Your skills match ${jobsWord(ready)}` + (change ? ` (${change > 0 ? "+" : "−"}${Math.abs(change)})` : "");
   document.querySelectorAll("[data-skill]").forEach((c) => {
     c.setAttribute("aria-pressed", known.has(c.dataset.skill));
     c.disabled = known.has(c.dataset.skill) && !selected.has(c.dataset.skill);

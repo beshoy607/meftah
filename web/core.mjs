@@ -53,11 +53,12 @@ export const isNear = (job, known, vocabulary, threshold) =>
   missing(job, known).some((group) =>
     group.some((skill) => isReady(job, vocabulary.expand([...known, skill]), threshold)));
 
-export function selectJobs(jobs, { levels, degree, location }) {
+export function selectJobs(jobs, { levels, degree, experience, location }) {
   const places = location.toLowerCase().split(",").map((p) => p.trim()).filter(Boolean);
   return jobs.filter((job) =>
     levels.includes(job.level) &&
     (job.degree === null || DEGREES.indexOf(job.degree) <= DEGREES.indexOf(degree)) &&
+    (job.years === null || job.years <= experience) &&
     (!places.length || job.locations.some((l) => places.some((p) => l.toLowerCase().includes(p)))));
 }
 

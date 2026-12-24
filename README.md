@@ -71,7 +71,7 @@ meftah fetch --titles "backend|devops"          # another field
 
 ## How good is it?
 
-**Extraction: 34 of 40 lines fully correct (85%).** This was a random draw of one line from each of 40 companies, leaving out lines used in earlier checks. The first version scored 27 of 40 on another draw, and its mistakes drove a rewrite. The sample is small and was judged by the AI assistant that helped write the code, with no independent check, so treat the figure as a rough guide.
+**Extraction: 34 of 40 lines fully correct (85%).** This was a random draw of one line from each of 40 companies, leaving out lines used in earlier checks. The first version scored 27 of 40 on another draw, and its mistakes drove a rewrite. The sample is small and has not been checked independently, so treat the figure as a rough guide.
 
 **Planning: 16 jobs within reach after three skills, where the best possible is 17.** `benchmarks/greedy_vs_exact.py` tries every combination of the 30 most requested skills. Part of the gap is deliberate: Meftah suggests a foundation such as SQL before a specialised tool when the foundation does most of the work.
 
